@@ -29,6 +29,8 @@ import biotite.sequence as seq
         29,
         30,
         31,
+        32,
+        33,
     ],
 )
 def test_table_load(table_id):
