@@ -22,7 +22,11 @@ from matplotlib.transforms import Bbox
 from biotite.sequence.align.alignment import Alignment
 from biotite.sequence.align.matrix import SubstitutionMatrix
 from biotite.sequence.alphabet import common_alphabet
-from biotite.sequence.graphics.colorschemes import ColorScheme, get_color_scheme
+from biotite.sequence.graphics.colorschemes import (
+    ColorScheme,
+    get_color_scheme,
+    get_default_color_scheme,
+)
 from biotite.typing import K, M, MplColor, N, NDArray2
 from biotite.visualize import colors
 
@@ -361,7 +365,9 @@ class LetterTypePlotter(LetterPlotter):
         or a :class:`ColorScheme`.
         The alphabet of the scheme must equal or extend the alphabet
         used by the sequences.
-        By default, the ``"flower"`` scheme is used.
+        By default, the ``"flower"`` scheme is used, or the ``"rainbow"``
+        scheme for alphabets that the ``"flower"`` scheme does not cover,
+        such as nucleotide alphabets.
     color_symbols : bool, optional
         If true, the symbols themselves are colored.
         If false, the symbols are black, and the boxes behind the
@@ -385,7 +391,7 @@ class LetterTypePlotter(LetterPlotter):
         super().__init__(axes, color_symbols, font_size, font_param)
 
         if color_scheme is None:
-            self._colors = get_color_scheme("flower", alphabet)
+            self._colors = get_default_color_scheme(alphabet)
         elif isinstance(color_scheme, str):
             self._colors = get_color_scheme(color_scheme, alphabet)
         elif isinstance(color_scheme, ColorScheme):
@@ -973,7 +979,9 @@ def plot_alignment_type_based(
         or a :class:`ColorScheme`.
         The alphabet of the scheme must equal or extend the alphabet
         used by the sequences.
-        By default, the ``"flower"`` scheme is used.
+        By default, the ``"flower"`` scheme is used, or the ``"rainbow"``
+        scheme for alphabets that the ``"flower"`` scheme does not cover,
+        such as nucleotide alphabets.
     color_symbols : bool, optional
         If true, the symbols themselves are colored.
         If false, the symbols are black, and the boxes behind the

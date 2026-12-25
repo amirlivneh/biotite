@@ -55,3 +55,21 @@ def test_color_scheme_fit():
         scheme.fit(seq.ProteinSequence.alphabet_ambiguous)
     with pytest.raises(ValueError):
         graphics.ColorScheme("test", alphabet, ["C0"])
+
+
+def test_default_color_scheme_for_nucleotides():
+    """
+    The default color scheme also works for alphabets that the
+    ``'flower'`` scheme does not cover, such as nucleotide alphabets.
+    """
+    pytest.importorskip("matplotlib")
+    import biotite.sequence.graphics as graphics
+
+    alphabet = seq.NucleotideSequence.alphabet_unambiguous
+
+    assert graphics.get_default_color_scheme(alphabet) == graphics.get_color_scheme(
+        "rainbow", alphabet
+    )
+    assert graphics.get_default_color_scheme(
+        seq.ProteinSequence.alphabet_ambiguous
+    ) == graphics.get_color_scheme("flower", seq.ProteinSequence.alphabet_ambiguous)

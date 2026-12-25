@@ -5,6 +5,7 @@ __author__ = "Patrick Kunzmann"
 __all__ = [
     "ColorScheme",
     "get_color_scheme",
+    "get_default_color_scheme",
     "list_color_scheme_names",
 ]
 
@@ -174,6 +175,48 @@ def get_color_scheme(
     raise ValueError(f"Unknown scheme '{name}' for given alphabet")
 
 
+def get_default_color_scheme(
+    alphabet: Alphabet,
+    default: MplColor = "#FFFFFF",
+) -> list[MplColor]:
+    """
+    Get the colors of the default color scheme for the given alphabet.
+
+    Parameters
+    ----------
+    alphabet : Alphabet
+        The alphabet to obtain the scheme for.
+    default : str or tuple, optional
+        A *Matplotlib* compatible color that is used for symbols that
+        have no defined color in the scheme.
+
+    Returns
+    -------
+    colors : list of (str or tuple)
+        A list of *Matplotlib* compatible colors. The colors in the list
+        have the same order as the symbols in the given `alphabet`.
+
+    Notes
+    -----
+    The ``"flower"`` scheme is preferred, as it depicts symbol similarities.
+    It is not available for every alphabet, for example not for nucleotide
+    alphabets, where the ``"rainbow"`` scheme is used instead.
+
+    Examples
+    --------
+
+    >>> alphabet = NucleotideSequence.alphabet_unambiguous
+    >>> color_scheme = get_default_color_scheme(alphabet)
+    >>> print(color_scheme)
+    ['#3737f5', '#37f537', '#f5f537', '#f53737']
+    """
+    available_names = list_color_scheme_names(alphabet)
+    for name in _DEFAULT_SCHEME_NAMES:
+        if name in available_names:
+            return get_color_scheme(name, alphabet, default)
+    raise ValueError("No default scheme for given alphabet")
+
+
 def list_color_scheme_names(alphabet: Alphabet, strict: bool = False) -> list[str]:
     """
     Get a list of available built-in color scheme names for a given
@@ -202,6 +245,8 @@ def list_color_scheme_names(alphabet: Alphabet, strict: bool = False) -> list[st
             scheme_list.append(scheme.name)
     return scheme_list
 
+
+_DEFAULT_SCHEME_NAMES = ("flower", "rainbow")
 
 _scheme_dir = join(dirname(realpath(__file__)), "color_schemes")
 

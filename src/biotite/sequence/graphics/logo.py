@@ -8,7 +8,11 @@ from typing import Any
 import numpy as np
 from matplotlib.axes import Axes
 from biotite.sequence.alphabet import LetterAlphabet
-from biotite.sequence.graphics.colorschemes import ColorScheme, get_color_scheme
+from biotite.sequence.graphics.colorschemes import (
+    ColorScheme,
+    get_color_scheme,
+    get_default_color_scheme,
+)
 from biotite.sequence.profile import SequenceProfile
 from biotite.visualize import plot_scaled_text
 
@@ -43,7 +47,9 @@ def plot_sequence_logo(
         or a :class:`ColorScheme`.
         The alphabet of the scheme must equal or extend the alphabet
         used by the `profile`.
-        By default, the ``"flower"`` scheme is used.
+        By default, the ``"flower"`` scheme is used, or the ``"rainbow"``
+        scheme for alphabets that the ``"flower"`` scheme does not cover,
+        such as nucleotide alphabets.
     **kwargs
         Additional parameters for the :class:`matplotlib.font_manager.FontProperties`
         of the text or the created :class:`matplotlib.patches.PathPatch`.
@@ -58,7 +64,7 @@ def plot_sequence_logo(
         raise TypeError("The sequences' alphabet must be a letter alphabet")
 
     if scheme is None:
-        colors = get_color_scheme("flower", alphabet)
+        colors = get_default_color_scheme(alphabet)
     elif isinstance(scheme, str):
         colors = get_color_scheme(scheme, alphabet)
     elif isinstance(scheme, ColorScheme):
