@@ -158,7 +158,7 @@ def plot_feature_map(
     y = 0
     while line_start_loc < loc_range[1]:
         annotation_for_line = annotation[
-            line_start_loc : line_start_loc + symbols_per_line
+            line_start_loc : min(line_start_loc + symbols_per_line, loc_range[1])
         ]
         for feature in annotation_for_line:
             plotter = None

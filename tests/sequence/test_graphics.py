@@ -55,3 +55,28 @@ def test_color_scheme_fit():
         scheme.fit(seq.ProteinSequence.alphabet_ambiguous)
     with pytest.raises(ValueError):
         graphics.ColorScheme("test", alphabet, ["C0"])
+
+
+def test_feature_map_location_range():
+    """
+    A feature outside the plotted location range is not drawn, and a feature
+    that crosses the end of the range stops there.
+    """
+    pytest.importorskip("matplotlib")
+    import matplotlib.pyplot as plt
+    import biotite.sequence.graphics as graphics
+
+    loc_range = (1, 11)
+    annotation = seq.Annotation(
+        [
+            seq.Feature("misc_feature", [seq.Location(8, 20)]),
+            seq.Feature("misc_feature", [seq.Location(30, 40)]),
+        ]
+    )
+    _, axes = plt.subplots()
+
+    graphics.plot_feature_map(axes, annotation, loc_range=loc_range)
+
+    line_length = loc_range[1] - loc_range[0]
+    for patch in axes.patches:
+        assert patch.get_x() + patch.get_width() <= line_length
