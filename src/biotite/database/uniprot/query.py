@@ -292,5 +292,7 @@ def search(query: Query, number: int = 500) -> list[str]:
     params = {"query": str(query), "format": "list", "size": str(number)}
     r = requests.get(_base_url, params=params)
     content = r.text
+    if r.ok and len(content) == 0:
+        return []
     assert_valid_response(r)
     return content.split("\n")[:-1]

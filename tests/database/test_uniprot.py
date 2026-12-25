@@ -45,6 +45,14 @@ def test_search_simple():
 
 
 @pytest.mark.skipif(cannot_connect_to(UNIPROT_URL), reason="UniProt is not available")
+def test_search_empty():
+    query = uniprot.SimpleQuery("accession", "P12345") & uniprot.SimpleQuery(
+        "reviewed", "false"
+    )
+    assert uniprot.search(query) == []
+
+
+@pytest.mark.skipif(cannot_connect_to(UNIPROT_URL), reason="UniProt is not available")
 def test_search_composite():
     query = uniprot.SimpleQuery("accession", "P12345") & uniprot.SimpleQuery(
         "reviewed", "true"
