@@ -41,7 +41,7 @@ def check_for_errors(response: requests.Response) -> None:
     if len(response.text) < 500:
         try:
             message_json = json.loads(response.text)
-            if "error" in message_json:
+            if isinstance(message_json, dict) and "error" in message_json:
                 raise RequestError(message_json["error"])
         except json.decoder.JSONDecodeError:
             # It is not a JSON message

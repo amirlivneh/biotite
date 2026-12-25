@@ -41,6 +41,12 @@ def test_fetch_single_file(as_file_like):
 
 
 @pytest.mark.skipif(cannot_connect_to(NCBI_URL), reason="NCBI Entrez is not available")
+def test_fetch_numeric_content():
+    file = entrez.fetch("19304878", None, "txt", "pubmed", "uilist")
+    assert file.read().strip() == "19304878"
+
+
+@pytest.mark.skipif(cannot_connect_to(NCBI_URL), reason="NCBI Entrez is not available")
 def test_fetch_invalid():
     with pytest.raises(RequestError):
         # Empty ID list
