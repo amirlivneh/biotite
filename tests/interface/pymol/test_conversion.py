@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 import biotite.interface.pymol as pymol_interface
 import biotite.structure as struc
+import biotite.structure.info as info
 import biotite.structure.io.pdbx as pdbx
 from tests.util import data_dir
 
@@ -100,3 +101,16 @@ def test_both_directions(path, state):
     ref_bonds = ref_array.bonds.as_array()
     ref_bonds[ref_bonds[:, 2] == struc.BondType.COORDINATION, 2] = struc.BondType.SINGLE
     assert test_array.bonds.as_set() == set([tuple(bond) for bond in ref_bonds])
+
+
+@pytest.mark.parametrize("n_models", [1, 2])
+def test_delocalize_bonds_stack(n_models):
+    """
+    The bond order for aromatic bonds should also be delocalized in a stack.
+    """
+    atoms = struc.stack([info.residue("PHE")] * n_models)
+    pymol_object = pymol_interface.PyMOLObject.from_structure(
+        atoms, delocalize_bonds=True
+    )
+    model = pymol_interface.cmd.get_model(pymol_object.name, 1)
+    assert 4 in [bond.order for bond in model.bond]

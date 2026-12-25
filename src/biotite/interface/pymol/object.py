@@ -280,12 +280,9 @@ class PyMOLObject:
         if isinstance(atoms, AtomArray):
             model = to_model(atoms, delocalize_bonds)
             cmd.load_model(model, name)
-        elif isinstance(atoms, AtomArrayStack) and atoms.stack_depth == 1:
-            model = to_model(atoms[0], delocalize_bonds)
-            cmd.load_model(model, name)
         elif isinstance(atoms, AtomArrayStack):
             # Use first model as template
-            model = to_model(atoms[0])
+            model = to_model(atoms[0], delocalize_bonds)
             cmd.load_model(model, name)
             # Append states corresponding to all following models
             for coord in atoms.coord[1:]:
