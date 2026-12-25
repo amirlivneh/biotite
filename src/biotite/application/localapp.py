@@ -408,13 +408,13 @@ class LocalApp(Application):
         command = self._format_command([CLIFlag("version")])
         process = subprocess.run(command, capture_output=True, text=True)
         output = process.stdout + process.stderr
-        match = re.search(r"\d+\.\d+(?:\.\d+)*", output)
+        match = re.search(r"\bv?(\d+(?:\.\d+)*)\b", output)
         if match is None:
             raise subprocess.SubprocessError(
                 f"Could not determine the version of '{self._path.name}' "
                 f"from the output '{output}'"
             )
-        return Version(match.group())
+        return Version(match.group(1))
 
     @property
     def path(self) -> Path:

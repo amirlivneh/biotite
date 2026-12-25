@@ -1,4 +1,5 @@
 import gc
+import subprocess
 from pathlib import Path
 import numpy as np
 import pytest
@@ -25,6 +26,16 @@ def sequences():
         "first": "NLYIQWLKDGGPSSGRPPPS",
         "second": "NLYIQWLKDGGPSSGRPPPA",
     }
+
+
+@pytest.mark.parametrize("app_fixture", ["mmseqs_app", "foldseek_app"])
+def test_version(request, app_fixture):
+    """
+    The version is the release number that the ``version`` command reports.
+    """
+    app = request.getfixturevalue(app_fixture)
+    output = subprocess.run([app.path, "version"], capture_output=True, text=True)
+    assert output.stdout.startswith(str(app.version))
 
 
 @pytest.mark.parametrize("seed", range(5))

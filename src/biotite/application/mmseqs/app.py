@@ -19,6 +19,8 @@ __all__ = [
     "FoldseekApp",
 ]
 
+import re
+import subprocess
 from collections.abc import Iterable
 from enum import IntEnum
 from io import IOBase
@@ -27,6 +29,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory, gettempdir
 from typing import IO, Any, ClassVar, overload
 import numpy as np
+from packaging.version import Version
 from biotite.application.localapp import (
     CLIArgument,
     CLIOption,
@@ -719,6 +722,28 @@ class MMseqsLikeApp(LocalApp):
     def __init__(self, path: PathLike[str] | str) -> None:
         super().__init__(path)
         self._tmp_dir = Path(gettempdir())
+
+    @property
+    def version(self) -> Version:
+        """
+        The release number of the wrapped software.
+
+        The commit hash that follows the release number is omitted.
+
+        Returns
+        -------
+        version : Version
+            The version of the wrapped software.
+        """
+        command = [str(self.path), "version"]
+        process = subprocess.run(command, capture_output=True, text=True)
+        match = re.match(r"\d+(?=[.-])", process.stdout)
+        if match is None:
+            raise subprocess.SubprocessError(
+                f"Could not determine the version of '{self.path.name}' "
+                f"from the output '{process.stdout}'"
+            )
+        return Version(match.group())
 
     @property
     def tmp_dir(self) -> Path:

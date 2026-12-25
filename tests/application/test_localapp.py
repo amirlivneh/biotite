@@ -17,6 +17,7 @@ from biotite.application.localapp import (
 )
 from biotite.application.mafft import MafftApp
 from biotite.application.muscle import Muscle3App, Muscle5App
+from biotite.application.tantan import TantanApp
 from tests.util import is_not_installed
 
 # Each implemented `LocalApp` together with the name of its executable
@@ -25,6 +26,7 @@ APPS = [
     (Muscle5App, "muscle"),
     (MafftApp, "mafft"),
     (ClustalOmegaApp, "clustalo"),
+    (TantanApp, "tantan"),
 ]
 
 # A trivial executable that ignores its arguments and exits successfully,
