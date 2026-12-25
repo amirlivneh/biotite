@@ -189,7 +189,7 @@ def from_model(
         bond_array = np.array(
             [[b.index[0], b.index[1], _BIOTITE_BOND_TYPES[b.order]] for b in bonds],
             dtype=np.uint32,
-        )
+        ).reshape(-1, 3)
         atom_array.bonds = BondList(len(atoms), bond_array)
 
     return atom_array

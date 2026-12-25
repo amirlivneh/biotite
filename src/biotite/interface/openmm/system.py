@@ -227,7 +227,9 @@ def from_topology(topology: Topology) -> AtomArray[Any]:
     for bond in topology.bonds():
         order = bond.order if bond.order is not None else BondType.ANY
         bonds.append([atom_to_index[bond.atom1], atom_to_index[bond.atom2], order])
-    atoms.bonds = BondList(atoms.array_length(), np.array(bonds))
+    atoms.bonds = BondList(
+        atoms.array_length(), np.array(bonds, dtype=np.uint32).reshape(-1, 3)
+    )
 
     box = topology.getPeriodicBoxVectors()
     if box is None:

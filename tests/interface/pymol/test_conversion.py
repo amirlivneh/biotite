@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 import biotite.interface.pymol as pymol_interface
 import biotite.structure as struc
+import biotite.structure.info as info
 import biotite.structure.io.pdbx as pdbx
 from tests.util import data_dir
 
@@ -100,3 +101,15 @@ def test_both_directions(path, state):
     ref_bonds = ref_array.bonds.as_array()
     ref_bonds[ref_bonds[:, 2] == struc.BondType.COORDINATION, 2] = struc.BondType.SINGLE
     assert test_array.bonds.as_set() == set([tuple(bond) for bond in ref_bonds])
+
+
+def test_no_bonds():
+    """
+    A model without bonds should be converted into an empty :class:`BondList`.
+    """
+    atoms = info.residue("HOH")
+    atoms = atoms[atoms.element == "O"]
+    model = pymol_interface.to_model(atoms)
+    assert pymol_interface.from_model(
+        model, include_bonds=True
+    ).bonds == struc.BondList(1)

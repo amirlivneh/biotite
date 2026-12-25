@@ -5,6 +5,7 @@ import openmm.unit as unit
 import pytest
 import biotite.interface.openmm as openmm_interface
 import biotite.structure as struc
+import biotite.structure.info as info
 import biotite.structure.io.pdbx as pdbx
 from tests.util import data_dir
 
@@ -109,6 +110,17 @@ def test_topology_conversion(test_path, include_box):
     # The Topology cannot properly handle the aromatic bond types of Biotite
     ref_atoms.bonds.remove_aromaticity()
     _assert_equal_atom_arrays(test_atoms, ref_atoms)
+
+
+def test_topology_conversion_no_bonds():
+    """
+    A :class:`Topology` without bonds should be converted into an empty
+    :class:`BondList`.
+    """
+    atoms = info.residue("HOH")
+    atoms = atoms[atoms.element == "O"]
+    topology = openmm_interface.to_topology(atoms)
+    assert openmm_interface.from_topology(topology).bonds == struc.BondList(1)
 
 
 def test_topology_consistency(test_path):
