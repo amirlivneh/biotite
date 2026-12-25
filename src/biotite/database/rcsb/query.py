@@ -1079,7 +1079,7 @@ def search(
             }
     elif r.status_code == 204:
         # Search did not return any results
-        return []
+        return [] if group_by is None or not return_groups else {}
     else:
         try:
             raise RequestError(f"Error {r.status_code}: {r.json()['message']}")

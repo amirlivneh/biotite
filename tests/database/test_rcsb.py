@@ -406,6 +406,15 @@ def test_search_grouping(grouping, resolution_threshold, return_type, ref_groups
 def test_search_empty():
     query = rcsb.BasicQuery("This will not match any ID")
     assert rcsb.search(query) == []
+    assert (
+        rcsb.search(
+            query,
+            "polymer_entity",
+            group_by=rcsb.IdentityGrouping(100),
+            return_groups=True,
+        )
+        == {}
+    )
     assert rcsb.count(query) == 0
 
 
