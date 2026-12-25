@@ -33,3 +33,9 @@ def test_select(random_seed):
     test_mask = test_b_factor == 1.0
 
     assert np.array_equal(test_mask, ref_mask)
+
+    # A single index selects the same atom as the equivalent mask
+    index = rng.integers(-array.array_length(), array.array_length())
+    index_mask = np.zeros(array.array_length(), dtype=bool)
+    index_mask[index] = True
+    assert pymol_object.where(index) == pymol_object.where(index_mask)

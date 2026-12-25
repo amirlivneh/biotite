@@ -4,7 +4,6 @@ __name__ = "biotite.interface.pymol"
 __author__ = "Patrick Kunzmann"
 __all__ = ["PyMOLObject", "NonexistentObjectError", "ModifiedObjectError"]
 
-import numbers
 from collections.abc import Callable
 from enum import Enum
 from functools import wraps
@@ -442,11 +441,7 @@ class PyMOLObject:
                 "for PyMOL objects representing molecules"
             )
 
-        if isinstance(index, numbers.Integral):
-            # PyMOL's indexing starts at 1
-            return f"%{self._name} and index {index}"
-
-        elif isinstance(index, np.ndarray) and index.dtype == bool:
+        if isinstance(index, np.ndarray) and index.dtype == bool:
             mask = index
             if len(mask) != self._atom_count:
                 raise IndexError(
