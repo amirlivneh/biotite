@@ -367,6 +367,8 @@ def test_bond_sparsity():
 
     Less bonds are allowed, as not all atoms that a residue has in the CCD are actually
     present in the structure.
+    Likewise, the backbone bonds should not appear in ``struct_conn``, as
+    :func:`get_structure()` restores them.
 
     This tests a previous bug, where duplicate intra-residue bonds were written
     (https://github.com/biotite-dev/biotite/issues/652).
@@ -381,6 +383,7 @@ def test_bond_sparsity():
     test_bond_number = test_pdbx_file.block["chem_comp_bond"].row_count
 
     assert test_bond_number <= ref_bond_number
+    assert "struct_conn" not in test_pdbx_file.block
 
 
 @pytest.mark.parametrize("format", ["cif", "bcif"])
@@ -555,6 +558,36 @@ def test_inter_residue_bond_order(tmp_path, format, bond_type):
     file_path = tmp_path / f"test.{format}"
     pdbx_file.write(file_path)
     test_atoms = pdbx.get_structure(File.read(file_path), model=1, include_bonds=True)
+
+    assert test_atoms.bonds == atoms.bonds
+
+
+@pytest.mark.parametrize(
+    "chain_id, res_id, res_name",
+    [
+        (["A", "A"], [1, 10], ["ALA", "GLY"]),
+        (["A", "B"], [1, 2], ["ALA", "GLY"]),
+        (["A", "A"], [1, 2], ["A", "ALA"]),
+    ],
+    ids=["missing residues", "chain change", "different link types"],
+)
+def test_unrestorable_inter_residue_bond(chain_id, res_id, res_name):
+    """
+    Preserve a backbone bond between canonical residues, if :func:`get_structure()`
+    cannot restore it from the residue names.
+    """
+    atoms = struc.AtomArray(2)
+    atoms.coord[:] = [[0.0, 0.0, 0.0], [1.33, 0.0, 0.0]]
+    atoms.element[:] = ["C", "N"]
+    atoms.atom_name[:] = ["C", "N"]
+    atoms.chain_id[:] = chain_id
+    atoms.res_id[:] = res_id
+    atoms.res_name[:] = res_name
+    atoms.bonds = struc.BondList(2, np.array([[0, 1, struc.BondType.SINGLE]]))
+
+    pdbx_file = pdbx.CIFFile()
+    pdbx.set_structure(pdbx_file, atoms)
+    test_atoms = pdbx.get_structure(pdbx_file, model=1, include_bonds=True)
 
     assert test_atoms.bonds == atoms.bonds
 

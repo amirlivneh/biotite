@@ -126,7 +126,6 @@ COMP_BOND_ORDER_TO_TYPE = {
 COMP_BOND_TYPE_TO_ORDER = {
     bond_type: order for order, bond_type in COMP_BOND_ORDER_TO_TYPE.items()
 }
-CANONICAL_RESIDUE_LIST = canonical_aa_list + canonical_nucleotide_list
 
 _proteinseq_type_list = ["polypeptide(D)", "polypeptide(L)"]
 _nucleotideseq_type_list = [
@@ -1417,23 +1416,38 @@ def _filter_canonical_links(
     bond_array: NDArray2[Any, Any, np.integer],
 ) -> NDArray1[N, np.bool_]:
     """
-    Filter out peptide bonds between adjacent canonical amino acid residues.
+    Filter out the links that :func:`get_structure()` restores from the residue
+    names, i.e. the links between adjacent canonical amino acid or nucleotide
+    residues of the same chain.
     """
     # Get the residue index for each bonded atom
     residue_indices = get_residue_positions(array, bond_array[:, :2].flatten()).reshape(
         -1, 2
     )
+    res_names = array.res_name[bond_array[:, :2]]
+    atom_names = array.atom_name[bond_array[:, :2]]
+
+    is_peptide_link = (
+        np.isin(res_names[:, 0], canonical_aa_list)
+        & np.isin(res_names[:, 1], canonical_aa_list)
+        & (atom_names[:, 0] == "C")
+        & (atom_names[:, 1] == "N")
+    )
+    is_nucleotide_link = (
+        np.isin(res_names[:, 0], canonical_nucleotide_list)
+        & np.isin(res_names[:, 1], canonical_nucleotide_list)
+        & (atom_names[:, 0] == "O3'")
+        & (atom_names[:, 1] == "P")
+    )
 
     return (
-        # Must be canonical residues
-        np.isin(array.res_name[bond_array[:, 0]], CANONICAL_RESIDUE_LIST) &
-        np.isin(array.res_name[bond_array[:, 1]], CANONICAL_RESIDUE_LIST) &
-        # Must be backbone bond
-        np.isin(array.atom_name[bond_array[:, 0]], ("C", "O3'")) &
-        np.isin(array.atom_name[bond_array[:, 1]], ("N", "P")) &
+        (is_peptide_link | is_nucleotide_link)
         # Must connect adjacent residues
-        residue_indices[:, 1] - residue_indices[:, 0] == 1
-    )  # fmt: skip
+        & (residue_indices[:, 1] - residue_indices[:, 0] == 1)
+        # Must be restored by the reader
+        & (array.chain_id[bond_array[:, 0]] == array.chain_id[bond_array[:, 1]])
+        & (array.res_id[bond_array[:, 1]] - array.res_id[bond_array[:, 0]] <= 1)
+    )
 
 
 def get_component(
