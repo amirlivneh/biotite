@@ -1,4 +1,5 @@
 import pytest
+import requests
 import biotite.database.uniprot as uniprot
 import biotite.sequence.io.fasta as fasta
 from biotite.database import RequestError
@@ -36,6 +37,15 @@ def test_fetch(as_file_like, tmp_path):
 def test_fetch_invalid(format, tmp_path):
     with pytest.raises(RequestError):
         uniprot.fetch("xxxx", format, tmp_path, overwrite=True)
+
+
+def test_fetch_error_status(monkeypatch):
+    response = requests.Response()
+    response.status_code = 429
+    response._content = b"Error messages"
+    monkeypatch.setattr(requests.Session, "get", lambda *args: response)
+    with pytest.raises(RequestError, match="429"):
+        uniprot.fetch("P12345", "fasta")
 
 
 @pytest.mark.skipif(cannot_connect_to(UNIPROT_URL), reason="UniProt is not available")

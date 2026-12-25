@@ -35,3 +35,5 @@ def assert_valid_response(response: requests.Response) -> None:
             raise RequestError(
                 "Service not available. The server is being updated, try again later."
             )
+        case status if status >= 400:
+            raise RequestError(f"Request failed with HTTP status {status}.")
