@@ -371,7 +371,7 @@ class GFFFile(TextFile):
             if record.source is not None
             else "."
         )
-        feature_type = record.type.strip()
+        feature_type = quote(record.type.strip(), safe=_NOT_QUOTED)
         start = record.start
         end = record.end
         score = record.score

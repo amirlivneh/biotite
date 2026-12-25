@@ -245,6 +245,10 @@ def _record(**kwargs):
             _record(seqid="123,456", source="a,b", type="c,d"),
             id="comma_outside_attributes",
         ),
+        pytest.param(
+            _record(seqid="a\tb", source="c\td", type="e\tf%09"),
+            id="tab_outside_attributes",
+        ),
     ],
 )
 def test_record_roundtrip(record):
