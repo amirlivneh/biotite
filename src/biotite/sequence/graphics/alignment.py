@@ -479,7 +479,7 @@ class ArrayPlotter(LetterPlotter):
         if trace[column_i, seq_i] != -1:
             key1 = alignment.sequences[1][trace[column_i, 1]]
             key2 = alignment.sequences[0][trace[column_i, 0]]
-            if key1 == key2:
+            if trace[column_i, 0] != -1 and key1 == key2:
                 if seq_i == 1:
                     symbol = "*"
                 else:

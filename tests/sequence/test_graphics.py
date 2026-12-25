@@ -1,6 +1,8 @@
 from pathlib import Path
+import numpy as np
 import pytest
 import biotite.sequence as seq
+import biotite.sequence.align as align
 import biotite.structure.alphabet as struc_alph
 
 
@@ -55,3 +57,19 @@ def test_color_scheme_fit():
         scheme.fit(seq.ProteinSequence.alphabet_ambiguous)
     with pytest.raises(ValueError):
         graphics.ColorScheme("test", alphabet, ["C0"])
+
+
+def test_plot_alignment_array_gap():
+    """
+    A gap in the first sequence is not a match with the second sequence.
+    """
+    plt = pytest.importorskip("matplotlib.pyplot")
+    import biotite.sequence.graphics as graphics
+
+    alignment = align.Alignment(
+        [seq.NucleotideSequence("A"), seq.NucleotideSequence("AA")],
+        np.array([[0, 0], [-1, 1]]),
+    )
+    _, ax = plt.subplots()
+    graphics.plot_alignment_array(ax, alignment, np.zeros((2, 2)))
+    assert [text.get_text() for text in ax.texts] == ["A", "*", "-", "A"]
