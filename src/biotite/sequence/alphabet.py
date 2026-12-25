@@ -453,7 +453,7 @@ class LetterAlphabet(Alphabet[str]):
         """
         if not isinstance(code, np.ndarray):
             code = np.array(code, dtype=np.uint8)
-        code = code.astype(np.uint8, copy=False)
+        code = np.ascontiguousarray(code, dtype=np.uint8)
         symbols = self._codec.decode(code)
         # Symbols must be converted from 'np.ubyte' to '|S1'
         symbols = np.frombuffer(symbols, dtype="|S1")
@@ -483,7 +483,7 @@ class LetterAlphabet(Alphabet[str]):
         """
         if not isinstance(code, np.ndarray):
             code = np.array(code, dtype=np.uint8)
-        code = code.astype(np.uint8, copy=False)
+        code = np.ascontiguousarray(code, dtype=np.uint8)
         symbols = self._codec.decode(code)
         return np.frombuffer(symbols, dtype="|S1")
 

@@ -25,6 +25,7 @@ def test_access():
     assert string == "".join([symbol for symbol in dna])
     dna = dna[3:-2]
     assert "GCGT" == str(dna)
+    assert "TGCG" == str(dna[::-1])
 
 
 def test_manipulation():
