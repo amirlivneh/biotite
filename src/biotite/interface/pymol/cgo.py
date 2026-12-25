@@ -436,7 +436,8 @@ def _expect_length(values: Any, name: str, length: int) -> None:
 
 
 def _check_color(color: _Vector) -> None:
-    if np.any(color) < 0 or np.any(color) > 1:
+    color = np.asarray(color)
+    if np.any(color < 0) or np.any(color > 1):
         raise ValueError("Colors must be in range (0, 1)")
 
 

@@ -73,6 +73,15 @@ def test_draw_invalid_cgo(cgo_func, param):
         draw_cgo([cgo_func(*param)])
 
 
+@pytest.mark.parametrize("color", [(255, 128, 0), (0, 0, -1)])
+def test_invalid_color(color):
+    """
+    Check if an exception is raised if a color is outside of the range (0, 1).
+    """
+    with pytest.raises(ValueError):
+        get_sphere_cgo((0, 0, 0), 5, color)
+
+
 def test_draw_non_cgo():
     """
     Check if an exception is raised if a raw list of values is given
