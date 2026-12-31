@@ -38,6 +38,9 @@ class DsspElement(IntEnum):
     Each element has a corresponding one-letter `symbol`, that is used
     in the *DSSP* output.
 
+    - ``NONE`` (``''``): The residue misses at least one of the backbone
+      atoms ``N``, ``CA``, ``C`` and ``O``, so *DSSP* does not assign an
+      element
     - ``COIL`` (``'C'``): loop, coil or irregular
     - ``ALPHA_HELIX`` (``'H'``): :math:`{\alpha}`-helix
     - ``BRIDGE`` (``'B'``): isolated :math:`{\beta}`-bridge
@@ -64,6 +67,7 @@ class DsspElement(IntEnum):
     STRAND
     """
 
+    NONE = -1
     COIL = 0
     ALPHA_HELIX = 1
     BRIDGE = 2
@@ -144,6 +148,7 @@ class DsspElement(IntEnum):
 
 
 _DSSP_SYMBOLS = {
+    DsspElement.NONE: "",
     DsspElement.COIL: "C",
     DsspElement.ALPHA_HELIX: "H",
     DsspElement.BRIDGE: "B",
@@ -198,6 +203,8 @@ class DsspApp(LocalApp):
             Call :meth:`Future.result()` to obtain the array of
             :class:`DsspElement` values, one per residue in the input
             atom array.
+            :attr:`DsspElement.NONE` indicates that a residue has an
+            incomplete backbone.
         """
         if not np.all(filter_amino_acids(atom_array)):
             raise BadStructureError("The input structure must contain only amino acids")
@@ -261,10 +268,20 @@ class DsspApp(LocalApp):
             filtered_lines = [
                 line for line in lines[sse_start:] if len(line) != 0 and line[13] != "!"
             ]
-            symbols = np.zeros(len(filtered_lines), dtype="U1")
+            starts = get_residue_starts(array)
+            residues = enumerate(
+                zip(array.chain_id[starts].tolist(), array.res_id[starts].tolist())
+            )
+            symbols = np.zeros(len(starts), dtype="U1")
             # Parse file for SSE letters
-            for i, line in enumerate(filtered_lines):
-                symbols[i] = line[16]
+            for line in filtered_lines:
+                chain_id = line[11].strip()
+                if chain_id == ">":
+                    # DSSP<4 gives chain IDs with multiple characters in the last columns
+                    chain_id = line[136:].split()[0]
+                residue = (chain_id, int(line[5:10]))
+                # DSSP omits residues with incomplete backbone -> Skip these residues
+                symbols[next(i for i, r in residues if r == residue)] = line[16]
             symbols[symbols == " "] = "C"
             return DsspElement.from_symbols(symbols)
 

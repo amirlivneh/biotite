@@ -31,6 +31,13 @@ def test_annotation(pdb_id):
     # One SSE per residue
     assert len(sse) == struc.get_residue_count(atoms)
 
+    # DSSP ignores a residue with incomplete backbone -> The other residues must have
+    # the same SSE as in a structure without this residue
+    residue = struc.get_residue_masks(atoms, struc.get_residue_starts(atoms)[5:6])[0]
+    sse = DsspApp().run(atoms[~(residue & (atoms.atom_name == "N"))]).result()
+    ref_sse = DsspApp().run(atoms[~residue]).result()
+    assert sse.tolist() == np.insert(ref_sse, 5, DsspElement.NONE).tolist()
+
 
 def test_symbol_conversion():
     """
